@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { usePokemon } from '@hooks/usePokemon'
 import { TYPE_COLORS, TYPE_ICONS, getSpriteUrl, calculateTypeEffectiveness } from '@utils/pokeapi'
+import { mulberry32, setupBattle, simulate, winProbability } from '@utils/battle'
 import styles from './BattleSimulator.module.css'
 
 const NATURES = {
@@ -18,11 +19,6 @@ const NATURES = {
   Calm:{atk:0.9,def:1,spa:1,spd:1.1,spe:1}, Gentle:{atk:1,def:0.9,spa:1,spd:1.1,spe:1},
   Sassy:{atk:1,def:1,spa:1,spd:1.1,spe:0.9}, Careful:{atk:1,def:1,spa:0.9,spd:1.1,spe:1},
   Quirky:{atk:1,def:1,spa:1,spd:1,spe:1},
-}
-
-function calcStat(base, level=50, iv=31, ev=0, nature=1, isHp=false) {
-  if (isHp) return Math.floor(((2*base+iv+Math.floor(ev/4))*level)/100)+level+10
-  return Math.floor((Math.floor(((2*base+iv+Math.floor(ev/4))*level)/100)+5)*nature)
 }
 
 function PokemonSelector({ label, onSelect, selected }) {
@@ -102,78 +98,20 @@ export default function BattleSimulator() {
     return results
   }, [attacker, defender])
 
-  // Stat calculations
-  const atkStats = useMemo(() => {
-    if (!attacker) return null
-    const n = NATURES[atkNature]
-    const stats = {}
-    attacker.stats.forEach(s => {
-      const isHp = s.stat.name === 'hp'
-      const natKey = { attack:'atk', defense:'def', 'special-attack':'spa', 'special-defense':'spd', speed:'spe' }[s.stat.name] || null
-      stats[s.stat.name] = calcStat(s.base_stat, atkLevel, 31, 252, isHp ? 1 : (natKey ? n[natKey] : 1), isHp)
-    })
-    return stats
-  }, [attacker, atkLevel, atkNature])
-
-  const defStats = useMemo(() => {
-    if (!defender) return null
-    const n = NATURES[defNature]
-    const stats = {}
-    defender.stats.forEach(s => {
-      const isHp = s.stat.name === 'hp'
-      const natKey = { attack:'atk', defense:'def', 'special-attack':'spa', 'special-defense':'spd', speed:'spe' }[s.stat.name] || null
-      stats[s.stat.name] = calcStat(s.base_stat, defLevel, 31, 252, isHp ? 1 : (natKey ? n[natKey] : 1), isHp)
-    })
-    return stats
-  }, [defender, defLevel, defNature])
+  const [odds, setOdds] = useState(null)
+  const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e6))
 
   function simulateBattle() {
-    if (!attacker || !defender || !atkStats || !defStats) return
+    if (!attacker || !defender) return
     setSimulating(true)
-    const log = []
-    let atkHp = atkStats['hp'] || 100
-    let defHp = defStats['hp'] || 100
-    let round = 1
-
-    const atkSpd = atkStats['speed'] || 50
-    const defSpd = defStats['speed'] || 50
-    const atkAtk = Math.max(atkStats['attack'] || 50, atkStats['special-attack'] || 50)
-    const defDef = Math.max(defStats['defense'] || 50, defStats['special-defense'] || 50)
-    const defAtk = Math.max(defStats['attack'] || 50, defStats['special-attack'] || 50)
-    const atkDef = Math.max(atkStats['defense'] || 50, atkStats['special-defense'] || 50)
-
-    // type multiplier
-    const atkTypes = attacker.types.map(t => t.type.name)
-    const defTypes = defender.types.map(t => t.type.name)
-    const atkMult = Math.max(...atkTypes.map(at => calculateTypeEffectiveness(at, defTypes)))
-    const defMult = Math.max(...defTypes.map(dt => calculateTypeEffectiveness(dt, atkTypes)))
-
-    while (atkHp > 0 && defHp > 0 && round <= 30) {
-      // Simple damage formula approximation
-      const atkDmg = Math.max(1, Math.floor(((atkAtk * 80 / defDef) * (atkLevel / 50 + 1) / 2 + 2) * atkMult * (0.85 + Math.random() * 0.15)))
-      const defDmg = Math.max(1, Math.floor(((defAtk * 70 / atkDef) * (defLevel / 50 + 1) / 2 + 2) * defMult * (0.85 + Math.random() * 0.15)))
-
-      if (atkSpd >= defSpd) {
-        defHp -= atkDmg
-        log.push({ round, actor: attacker.name, damage: atkDmg, mult: atkMult, targetHp: Math.max(0, defHp), targetMax: defStats['hp'] })
-        if (defHp > 0) {
-          atkHp -= defDmg
-          log.push({ round, actor: defender.name, damage: defDmg, mult: defMult, targetHp: Math.max(0, atkHp), targetMax: atkStats['hp'] })
-        }
-      } else {
-        atkHp -= defDmg
-        log.push({ round, actor: defender.name, damage: defDmg, mult: defMult, targetHp: Math.max(0, atkHp), targetMax: atkStats['hp'] })
-        if (atkHp > 0) {
-          defHp -= atkDmg
-          log.push({ round, actor: attacker.name, damage: atkDmg, mult: atkMult, targetHp: Math.max(0, defHp), targetMax: defStats['hp'] })
-        }
-      }
-      round++
-    }
-
-    const winner = atkHp > 0 ? attacker.name : defHp > 0 ? defender.name : 'Draw'
-    log.push({ winner, finalAtkHp: Math.max(0, atkHp), finalDefHp: Math.max(0, defHp) })
-    setBattleLog(log)
+    const [a, b] = setupBattle(attacker, defender, {
+      atkLevel, defLevel, atkNature: NATURES[atkNature], defNature: NATURES[defNature],
+    })
+    const one = simulate(a, b, mulberry32(seed), { log: true })
+    const winner = one.winner === 'a' ? attacker.name : one.winner === 'b' ? defender.name : 'Draw'
+    setBattleLog([...one.entries, { winner, finalAtkHp: one.hpA, finalDefHp: one.hpB }])
+    setOdds(winProbability(a, b, { n: 1000, seed }))
+    setSeed(s => s + 1)
     setTimeout(() => setSimulating(false), 300)
   }
 
@@ -184,7 +122,10 @@ export default function BattleSimulator() {
       <div className="container">
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
           <h1 className={styles.title}>Battle Simulator</h1>
-          <p className={styles.subtitle}>Simulate a battle between any two Pokémon with EV/IV/Nature support</p>
+          <p className={styles.subtitle}>
+            Both sides use an 80 BP STAB move with the real damage formula (31 IVs, 85 EVs per stat).
+            Win odds come from 1000 simulated battles.
+          </p>
         </motion.div>
 
         <div className={styles.arenaGrid}>
@@ -271,6 +212,14 @@ export default function BattleSimulator() {
                 </div>
               )}
 
+              {odds && (
+                <p className={styles.odds}>
+                  {attacker.name.replace(/-/g, ' ')} wins <strong>{(odds.p * 100).toFixed(1)}%</strong> of {odds.n} battles
+                  {' '}(95% CI {(odds.lo * 100).toFixed(1)}–{(odds.hi * 100).toFixed(1)}%)
+                  {odds.draws > 0 && `, ${odds.draws} draws`}
+                </p>
+              )}
+
               <div className={styles.logEntries}>
                 {battleLog.filter(e => !e.winner).map((entry, i) => (
                   <motion.div
@@ -288,6 +237,7 @@ export default function BattleSimulator() {
                       dealt <strong>{entry.damage}</strong> dmg
                       {entry.mult > 1 && <span style={{ color: '#ff3b3b' }}> ({entry.mult}×)</span>}
                       {entry.mult < 1 && entry.mult > 0 && <span style={{ color: '#22c55e' }}> ({entry.mult}×)</span>}
+                      {entry.crit && <span style={{ color: '#ffd700' }}> crit</span>}
                     </span>
                     <div className={styles.hpBar}>
                       <div className={styles.hpFill} style={{ width: `${(entry.targetHp / entry.targetMax) * 100}%`, background: entry.targetHp / entry.targetMax > 0.5 ? '#22c55e' : entry.targetHp / entry.targetMax > 0.2 ? '#ffd700' : '#ff3b3b' }} />

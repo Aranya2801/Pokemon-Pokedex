@@ -46,3 +46,10 @@
 .hpFill { height: 100%; border-radius: 3px; transition: width 0.3s; }
 .hpNum { font-family: 'Oxanium', sans-serif; font-size: 11px; color: var(--text-muted); min-width: 32px; text-align: right; }
 @media (max-width: 800px) { .arenaGrid { grid-template-columns: 1fr; } .vsCenter { padding-top: 0; flex-direction: row; } }
+
+.odds {
+  margin: 0 0 1rem;
+  color: var(--text-secondary, #9090b0);
+  font-size: 0.95rem;
+}
+.odds strong { color: #fff; }
