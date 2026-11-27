@@ -1,7 +1,6 @@
-/**
- * PokéAPI Service Layer
- * Centralized API calls with caching and error handling
- */
+// Thin wrapper around PokeAPI v2 plus a few shared constants.
+
+import typeChart from '../data/typeChart.json'
 
 const BASE_URL = 'https://pokeapi.co/api/v2'
 const SPRITE_BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon'
@@ -131,41 +130,22 @@ export const STAT_LABELS = {
   speed:           'SPD',
 }
 
+// highest base value of each stat among default forms (Blissey, Kartana,
+// Shuckle, Xurkitree, Shuckle, Regieleki)
 export const STAT_MAX = {
-  hp: 255, attack: 165, defense: 230,
-  'special-attack': 194, 'special-defense': 230, speed: 200
+  hp: 255, attack: 181, defense: 230,
+  'special-attack': 173, 'special-defense': 230, speed: 200
 }
 
-// ── Damage Calculation ──────────────────────────────────────
-
-export const TYPE_CHART = {
-  normal:   { fighting: 2, ghost: 0 },
-  fire:     { water: 2, ground: 2, rock: 2, fire: 0.5, grass: 0.5, ice: 0.5, bug: 0.5, steel: 0.5, fairy: 0.5 },
-  water:    { electric: 2, grass: 2, fire: 0.5, water: 0.5, ice: 0.5, steel: 0.5 },
-  electric: { ground: 2, electric: 0.5, flying: 0.5, steel: 0.5 },
-  grass:    { fire: 2, ice: 2, poison: 2, flying: 2, bug: 2, water: 0.5, electric: 0.5, grass: 0.5, ground: 0.5 },
-  ice:      { fire: 2, fighting: 2, rock: 2, steel: 2, ice: 0.5 },
-  fighting: { flying: 2, psychic: 2, fairy: 2, bug: 0.5, rock: 0.5, dark: 0.5, ghost: 0 },
-  poison:   { ground: 2, psychic: 2, fighting: 0.5, poison: 0.5, bug: 0.5, grass: 0.5, fairy: 0.5 },
-  ground:   { water: 2, grass: 2, ice: 2, electric: 0, poison: 0.5, rock: 0.5, bug: 0.5 },
-  flying:   { electric: 2, ice: 2, rock: 2, fighting: 0.5, bug: 0.5, grass: 0.5, ground: 0 },
-  psychic:  { bug: 2, ghost: 2, dark: 2, fighting: 0.5, psychic: 0.5 },
-  bug:      { fire: 2, flying: 2, rock: 2, fighting: 0.5, ground: 0.5, grass: 0.5 },
-  rock:     { water: 2, grass: 2, fighting: 2, ground: 2, steel: 2, normal: 0.5, fire: 0.5, poison: 0.5, flying: 0.5 },
-  ghost:    { ghost: 2, dark: 2, normal: 0, fighting: 0, poison: 0.5, bug: 0.5 },
-  dragon:   { ice: 2, dragon: 2, fairy: 2, fire: 0.5, water: 0.5, electric: 0.5, grass: 0.5 },
-  dark:     { fighting: 2, bug: 2, fairy: 2, ghost: 0.5, dark: 0.5, psychic: 0 },
-  steel:    { fire: 2, fighting: 2, ground: 2, normal: 0.5, grass: 0.5, ice: 0.5, flying: 0.5, psychic: 0.5, bug: 0.5, rock: 0.5, dragon: 0.5, steel: 0.5, fairy: 0.5, poison: 0, electric: 0.5 },
-  fairy:    { poison: 2, steel: 2, fighting: 0.5, bug: 0.5, dark: 0.5, dragon: 0 },
-}
+// ── Type effectiveness ──────────────────────────────────────
+// Generated from PokeAPI's type_efficacy.csv by research/pokestudy/export.py.
+// Keys are the ATTACKING type; values are multipliers vs each defending type
+// (neutral matchups are left out).
+export const TYPE_CHART = typeChart
 
 export function calculateTypeEffectiveness(attackingType, defendingTypes) {
-  let multiplier = 1
-  const chart = TYPE_CHART[attackingType] || {}
-  for (const defType of defendingTypes) {
-    multiplier *= chart[defType] ?? 1
-  }
-  return multiplier
+  const row = TYPE_CHART[attackingType] || {}
+  return defendingTypes.reduce((m, t) => m * (row[t] ?? 1), 1)
 }
 
 // ── Helpers ──────────────────────────────────────────────────
