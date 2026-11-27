@@ -1,7 +1,7 @@
 {
-  "name": "pokemon-pokedex-pro",
+  "name": "pokemon-pokedex",
   "version": "2.0.0",
-  "description": "Advanced Pokemon Pokedex — MIT-level full-stack React application with battle simulator, team builder, AI recommendations, and live PokeAPI integration.",
+  "description": "Pokédex web app (React + PokeAPI) with a team builder and battle calculator, plus a small research study on what Pokémon types can be predicted from.",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,24 +9,17 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
-    "test": "vitest"
+    "test": "vitest run"
   },
   "dependencies": {
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.26.0",
     "framer-motion": "^11.3.0",
-    "zustand": "^4.5.4",
-    "axios": "^1.7.3",
     "recharts": "^2.12.7",
     "react-query": "^3.39.3",
-    "react-virtual": "^2.10.4",
-    "react-intersection-observer": "^9.13.0",
     "fuse.js": "^7.0.0",
-    "clsx": "^2.1.1",
-    "react-hot-toast": "^2.4.1",
-    "react-confetti": "^6.1.0",
-    "canvas-confetti": "^1.9.3"
+    "react-hot-toast": "^2.4.1"
   },
   "devDependencies": {
     "@types/react": "^18.3.3",
@@ -37,18 +30,10 @@
     "eslint-plugin-react": "^7.34.3",
     "eslint-plugin-react-hooks": "^4.6.2",
     "autoprefixer": "^10.4.19",
-    "postcss": "^8.4.40"
+    "postcss": "^8.4.40",
+    "vitest": "^2.1.8"
   },
-  "keywords": [
-    "pokemon",
-    "pokedex",
-    "react",
-    "vite",
-    "pokeapi",
-    "battle-simulator",
-    "team-builder"
-  ],
-  "author": "Aranya",
+  "author": "Aranya Ghosh",
   "license": "MIT",
   "repository": {
     "type": "git",

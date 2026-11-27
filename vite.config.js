@@ -23,7 +23,7 @@ export default defineConfig({
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
           'animation-vendor': ['framer-motion'],
           'chart-vendor': ['recharts'],
-          'query-vendor': ['react-query', 'axios'],
+          'query-vendor': ['react-query'],
         }
       }
     }
