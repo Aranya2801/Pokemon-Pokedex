@@ -35,3 +35,12 @@ export function slimPokemon(p) {
     stats: p.stats.map(s => ({ base_stat: s.base_stat, stat: { name: s.stat.name } })),
   }
 }
+
+// "6", "charizard", "Mr Mime", "chari" -> best match in the index (or null)
+export function findPokemon(index, query) {
+  if (!index || !query) return null
+  const q = String(query).trim().toLowerCase().replace(/[\s.']+/g, '-').replace(/-+$/, '')
+  if (!q) return null
+  if (/^\d+$/.test(q)) return index.find(p => p.id === Number(q)) || null
+  return index.find(p => p.name === q) || index.find(p => p.name.startsWith(q)) || null
+}

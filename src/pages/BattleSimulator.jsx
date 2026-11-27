@@ -1,8 +1,9 @@
 import React, { useState, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { usePokemon } from '@hooks/usePokemon'
+import { useDexIndex, findPokemon } from '@utils/dex'
 import { TYPE_COLORS, TYPE_ICONS, getSpriteUrl, calculateTypeEffectiveness } from '@utils/pokeapi'
 import { mulberry32, setupBattle, simulate, winProbability } from '@utils/battle'
+import DexNameList from '@components/DexNameList'
 import styles from './BattleSimulator.module.css'
 
 const NATURES = {
@@ -23,11 +24,13 @@ const NATURES = {
 
 function PokemonSelector({ label, onSelect, selected }) {
   const [input, setInput] = useState('')
-  const [searching, setSearching] = useState(false)
-  const { data: pokemon, isLoading } = usePokemon(input.toLowerCase().trim() || null, {
-    enabled: searching && input.length > 1,
-    onSuccess: (data) => { onSelect(data); setSearching(false) }
-  })
+  const [notFound, setNotFound] = useState(false)
+  const { data: index } = useDexIndex()
+  const pick = () => {
+    const p = findPokemon(index, input)
+    setNotFound(!p)
+    if (p) onSelect(p)
+  }
 
   return (
     <div className={styles.selector}>
@@ -36,19 +39,21 @@ function PokemonSelector({ label, onSelect, selected }) {
         <input
           type="text"
           placeholder="Name or ID (e.g. charizard, 6)"
+          list="dex-names"
           value={input}
           onChange={e => setInput(e.target.value)}
           className={styles.input}
-          onKeyDown={e => { if (e.key === 'Enter') setSearching(true) }}
+          onKeyDown={e => { if (e.key === 'Enter') pick() }}
         />
         <button
           className={styles.searchBtn}
-          onClick={() => setSearching(true)}
+          onClick={pick}
           disabled={!input.trim()}
         >
-          {isLoading ? '...' : '→'}
+          →
         </button>
       </div>
+      {notFound && <p className={styles.notFound}>No Pokémon matches "{input}"</p>}
       {selected && (
         <motion.div
           className={styles.selectedPoke}
@@ -120,6 +125,7 @@ export default function BattleSimulator() {
   return (
     <div className={styles.page}>
       <div className="container">
+        <DexNameList />
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
           <h1 className={styles.title}>Battle Simulator</h1>
           <p className={styles.subtitle}>
@@ -214,7 +220,7 @@ export default function BattleSimulator() {
 
               {odds && (
                 <p className={styles.odds}>
-                  {attacker.name.replace(/-/g, ' ')} wins <strong>{(odds.p * 100).toFixed(1)}%</strong> of {odds.n} battles
+                  <span style={{ textTransform: 'capitalize' }}>{attacker.name.replace(/-/g, ' ')}</span> wins <strong>{(odds.p * 100).toFixed(1)}%</strong> of {odds.n} battles
                   {' '}(95% CI {(odds.lo * 100).toFixed(1)}–{(odds.hi * 100).toFixed(1)}%)
                   {odds.draws > 0 && `, ${odds.draws} draws`}
                 </p>

@@ -27,3 +27,4 @@
 .bstNum { font-family: 'Oxanium', sans-serif; font-size: 24px; font-weight: 800; color: var(--text-primary); }
 .bstLabel { font-family: 'Oxanium', sans-serif; font-size: 12px; color: var(--text-muted); font-weight: 600; }
 @media (max-width: 700px) { .pickers { grid-template-columns: 1fr; } .vsLabel { display: none; } }
+.notFound { font-size: 12px; color: var(--accent-red); margin-top: 8px; }

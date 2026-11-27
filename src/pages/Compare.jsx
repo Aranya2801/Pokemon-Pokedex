@@ -1,27 +1,33 @@
-// Compare.jsx
 import React, { useState } from 'react'
 import { motion } from 'framer-motion'
-import { usePokemon } from '@hooks/usePokemon'
+import { useDexIndex, findPokemon } from '@utils/dex'
 import { TYPE_COLORS, STAT_LABELS, getSpriteUrl } from '@utils/pokeapi'
+import DexNameList from '@components/DexNameList'
 import styles from './Compare.module.css'
 
 function PokePicker({ label, onSelect, selected }) {
   const [val, setVal] = useState('')
-  const [trigger, setTrigger] = useState(null)
-  const { data } = usePokemon(trigger, { onSuccess: onSelect, enabled: !!trigger })
+  const [notFound, setNotFound] = useState(false)
+  const { data: index } = useDexIndex()
+  const pick = () => {
+    const p = findPokemon(index, val)
+    setNotFound(!p)
+    if (p) onSelect(p)
+  }
 
   return (
     <div className={styles.picker}>
       <label className={styles.pickerLabel}>{label}</label>
       <div className={styles.pickerRow}>
         <input
-          type="text" placeholder="Name or ID"
+          type="text" placeholder="Name or ID" list="dex-names"
           value={val} onChange={e => setVal(e.target.value)}
           className={styles.pickerInput}
-          onKeyDown={e => { if (e.key === 'Enter') setTrigger(val.toLowerCase().trim()) }}
+          onKeyDown={e => { if (e.key === 'Enter') pick() }}
         />
-        <button className={styles.pickerBtn} onClick={() => setTrigger(val.toLowerCase().trim())}>→</button>
+        <button className={styles.pickerBtn} onClick={pick}>→</button>
       </div>
+      {notFound && <p className={styles.notFound}>No Pokémon matches "{val}"</p>}
       {selected && (
         <div className={styles.pickerPreview} style={{ '--pc': TYPE_COLORS[selected.types[0].type.name] }}>
           <img src={getSpriteUrl(selected.id, 'official-artwork')} alt={selected.name} className={styles.pickerSprite} />
@@ -48,6 +54,7 @@ export default function Compare() {
   return (
     <div className={styles.page}>
       <div className="container">
+        <DexNameList />
         <h1 className={styles.title}>Pokémon Comparator</h1>
         <p className={styles.subtitle}>Compare any two Pokémon side-by-side</p>
 

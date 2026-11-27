@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { calculateTypeEffectiveness, TYPE_CHART } from '../pokeapi'
 import { calcStat, damage, mulberry32, setupBattle, simulate, winProbability } from '../battle'
-import { expandRow, slimPokemon } from '../dex'
+import { expandRow, findPokemon, slimPokemon } from '../dex'
 
 const NEUTRAL = { atk: 1, def: 1, spa: 1, spd: 1, spe: 1 }
 
@@ -83,5 +83,19 @@ describe('slimPokemon', () => {
     expect(slim.moves).toBeUndefined()
     expect(slim.types[0].type.name).toBe('electric')
     expect(slim.stats).toHaveLength(6)
+  })
+})
+
+describe('findPokemon', () => {
+  const idx = [
+    expandRow([6, 'charizard', ['fire', 'flying'], [78, 84, 78, 109, 85, 100], 1, 0], ['hp']),
+    expandRow([122, 'mr-mime', ['psychic', 'fairy'], [40, 45, 65, 100, 120, 90], 1, 0], ['hp']),
+  ]
+  it('finds by id, name, spaced name and prefix', () => {
+    expect(findPokemon(idx, '6').name).toBe('charizard')
+    expect(findPokemon(idx, 'Charizard ').name).toBe('charizard')
+    expect(findPokemon(idx, 'Mr. Mime').name).toBe('mr-mime')
+    expect(findPokemon(idx, 'char').name).toBe('charizard')
+    expect(findPokemon(idx, 'missingno')).toBeNull()
   })
 })

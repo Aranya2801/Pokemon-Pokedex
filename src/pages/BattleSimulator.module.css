@@ -53,3 +53,4 @@
   font-size: 0.95rem;
 }
 .odds strong { color: #fff; }
+.notFound { font-size: 12px; color: var(--accent-red); margin-top: 8px; }
