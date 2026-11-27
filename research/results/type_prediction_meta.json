@@ -1,0 +1,11 @@
+{
+  "n": 1025,
+  "n_families": 540,
+  "folds": 5,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "pokeapi_sha": "de6760be38b60a3024f1d9054330ff265f0dc619"
+}

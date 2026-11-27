@@ -1,0 +1,98 @@
+{
+  "stats | logreg | random": [
+    0.1102,
+    0.1527
+  ],
+  "stats | logreg | family": [
+    0.0884,
+    0.1277
+  ],
+  "stats | forest | random": [
+    0.217,
+    0.277
+  ],
+  "stats | forest | family": [
+    0.1238,
+    0.17
+  ],
+  "stats+body | logreg | random": [
+    0.1211,
+    0.1675
+  ],
+  "stats+body | logreg | family": [
+    0.1053,
+    0.1501
+  ],
+  "stats+body | forest | random": [
+    0.2143,
+    0.2748
+  ],
+  "stats+body | forest | family": [
+    0.1371,
+    0.1875
+  ],
+  "color | logreg | random": [
+    0.1787,
+    0.2304
+  ],
+  "color | logreg | family": [
+    0.1561,
+    0.2053
+  ],
+  "color | forest | random": [
+    0.2432,
+    0.3156
+  ],
+  "color | forest | family": [
+    0.1595,
+    0.209
+  ],
+  "shape | logreg | random": [
+    0.0812,
+    0.1145
+  ],
+  "shape | logreg | family": [
+    0.0677,
+    0.0989
+  ],
+  "shape | forest | random": [
+    0.0704,
+    0.1043
+  ],
+  "shape | forest | family": [
+    0.066,
+    0.1002
+  ],
+  "sprite (color+shape) | logreg | random": [
+    0.1689,
+    0.2201
+  ],
+  "sprite (color+shape) | logreg | family": [
+    0.1341,
+    0.1788
+  ],
+  "sprite (color+shape) | forest | random": [
+    0.1865,
+    0.2381
+  ],
+  "sprite (color+shape) | forest | family": [
+    0.1527,
+    0.1989
+  ],
+  "all | logreg | random": [
+    0.2079,
+    0.2579
+  ],
+  "all | logreg | family": [
+    0.157,
+    0.2045
+  ],
+  "all | forest | random": [
+    0.2459,
+    0.3132
+  ],
+  "all | forest | family": [
+    0.1912,
+    0.2474
+  ]
+}
