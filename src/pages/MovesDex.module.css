@@ -1,0 +1,29 @@
+.page { padding-top: 100px; padding-bottom: 80px; min-height: 100vh; }
+.title { font-family: var(--font-display); font-size: clamp(28px, 4vw, 48px); font-weight: 800; color: var(--text-primary); margin-bottom: 6px; }
+.subtitle { color: var(--text-muted); margin-bottom: 24px; font-size: 14px; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; align-items: center; }
+.search, .select {
+  padding: 10px 14px; background: var(--bg-card); border: 1px solid var(--border-subtle);
+  border-radius: 10px; color: var(--text-primary); font-size: 14px; outline: none;
+}
+.search { flex: 1; min-width: 200px; }
+.select { text-transform: capitalize; }
+.cats { display: flex; gap: 6px; }
+.cat, .catOn {
+  padding: 7px 12px; border-radius: var(--radius-full); border: 1px solid var(--border-active);
+  font-size: 12px; text-transform: capitalize; cursor: pointer; background: transparent; color: var(--text-secondary);
+}
+.catOn { background: var(--bg-elevated); color: var(--text-primary); }
+.tableWrap { overflow-x: auto; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+.table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.table th {
+  text-align: left; padding: 10px 14px; color: var(--text-muted); font-weight: 600; cursor: pointer;
+  user-select: none; border-bottom: 1px solid var(--border-subtle); white-space: nowrap;
+}
+.table td { padding: 8px 14px; border-bottom: 1px solid var(--border-subtle); color: var(--text-secondary); }
+.table tr:hover td { background: var(--bg-glass); }
+.num { text-align: right !important; font-variant-numeric: tabular-nums; }
+.name { color: var(--text-primary) !important; text-transform: capitalize; font-weight: 500; }
+.cat2 { text-transform: capitalize; }
+.muted { color: var(--text-muted); font-size: 13px; margin-top: 14px; }
+.more { margin-left: 12px; padding: 5px 12px; border-radius: 8px; border: 1px solid var(--border-active); background: transparent; color: var(--text-primary); cursor: pointer; }
