@@ -13,6 +13,7 @@ const NAV_LINKS = [
   { path: '/moves', label: 'Moves', icon: '💫' },
   { path: '/compare', label: 'Compare', icon: '⚖️' },
   { path: '/favorites', label: 'Favorites', icon: '❤️' },
+  { path: '/research', label: 'Research', icon: '🔬' },
 ]
 
 export default function Navbar() {

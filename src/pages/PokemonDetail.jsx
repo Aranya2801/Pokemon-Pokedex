@@ -11,7 +11,55 @@ import {
 } from '@utils/pokeapi'
 import { usePokemonContext } from '@context/PokemonContext'
 import { useTeam } from '@context/TeamContext'
+import { useQuery } from 'react-query'
+import { predictTypes } from '@utils/statModel'
+import insights from '../data/insights.json'
 import styles from './PokemonDetail.module.css'
+
+const statsRun = insights.typePrediction.find(r => r.features === 'stats+body' && r.model === 'logreg' && r.split === 'family')
+const TOP3 = statsRun ? `${Math.round(statsRun.top3 * 100)}%` : 'some'
+
+function Encounters({ url }) {
+  const { data, isLoading, isError } = useQuery(['encounters', url], () => fetch(url).then(r => r.json()), { enabled: !!url })
+  if (isLoading) return <p className={styles.locText}>Loading encounter data…</p>
+  if (isError) return <p className={styles.locText}>Couldn't load encounter data.</p>
+  if (!data?.length) return <p className={styles.locText}>Not found in the wild in any game PokeAPI covers (starter, gift, event or evolution only).</p>
+
+  const rows = data.map(e => ({
+    area: e.location_area.name.replace(/-/g, ' '),
+    games: e.version_details.map(v => v.version.name.replace(/-/g, ' ')),
+  }))
+  return (
+    <ul className={styles.locList}>
+      {rows.slice(0, 30).map(r => (
+        <li key={r.area}><strong>{r.area}</strong> <span>{r.games.join(', ')}</span></li>
+      ))}
+      {rows.length > 30 && <li>…and {rows.length - 30} more areas</li>}
+    </ul>
+  )
+}
+
+function StatTypeGuess({ pokemon }) {
+  const guesses = predictTypes(pokemon)
+  const actual = pokemon.types.map(t => t.type.name)
+  return (
+    <div className={styles.guess}>
+      <h4 className={styles.radarTitle}>What type do its stats suggest?</h4>
+      <p className={styles.guessNote}>
+        A logistic regression trained on stat spread, height and weight only (no name, no sprite).
+        On evolution families it never saw, the real primary type is in its top 3 only about {TOP3} of
+        the time, so stats alone are a weak signal. <Link to="/research">How it was evaluated</Link>
+      </p>
+      {guesses.map(g => (
+        <div key={g.type} className={styles.guessRow}>
+          <span className="type-badge" style={{ background: TYPE_COLORS[g.type], fontSize: 10, padding: '2px 8px' }}>{g.type}</span>
+          <div className={styles.statBarTrack}><div className={styles.statBarFill} style={{ width: `${g.p * 100}%`, background: TYPE_COLORS[g.type] }} /></div>
+          <span className={styles.statMax}>{(g.p * 100).toFixed(0)}%{actual.includes(g.type) ? ' ✓' : ''}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
 
 const TABS = ['Overview', 'Stats', 'Moves', 'Evolution', 'Abilities', 'Locations']
 const SPRITES_TABS = ['official', 'shiny', 'home', 'dream']
@@ -379,6 +427,8 @@ export default function PokemonDetail() {
                         </RadarChart>
                       </ResponsiveContainer>
                     </div>
+
+                    <StatTypeGuess pokemon={pokemon} />
                   </div>
                 )}
 
@@ -454,9 +504,7 @@ export default function PokemonDetail() {
                 {/* ── LOCATIONS ── */}
                 {tab === 'Locations' && (
                   <div className={styles.locTab}>
-                    <p className={styles.locText}>
-                      Location data requires in-game exploration. Check the Battle Simulator or official Pokémon resources for encounter locations.
-                    </p>
+                    <Encounters url={pokemon.location_area_encounters} />
                     <div className={styles.locLinks}>
                       <a href={`https://bulbapedia.bulbagarden.net/wiki/${pokemon.name.replace(/-/g, '_')}_(Pokémon)`}
                         target="_blank" rel="noopener noreferrer" className={styles.extLink}>

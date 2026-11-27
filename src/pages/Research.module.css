@@ -1,0 +1,19 @@
+.page { padding-top: 100px; padding-bottom: 80px; min-height: 100vh; }
+.title { font-family: var(--font-display); font-size: clamp(28px, 4vw, 44px); font-weight: 800; color: var(--text-primary); }
+.lede { color: var(--text-secondary); max-width: 720px; line-height: 1.6; margin: 8px 0 32px; }
+.lede a, .section a { color: var(--accent-blue); }
+.section { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 28px; margin-bottom: 28px; }
+.section h2 { font-family: var(--font-display); font-size: 20px; color: var(--text-primary); margin-bottom: 10px; }
+.section h3 { font-family: var(--font-display); font-size: 15px; color: var(--text-primary); margin: 24px 0 10px; }
+.section p { color: var(--text-secondary); line-height: 1.65; max-width: 780px; font-size: 14px; }
+.chart { margin: 20px 0 10px; }
+.findings { color: var(--text-secondary); font-size: 14px; line-height: 1.7; padding-left: 18px; }
+.toggle { display: flex; gap: 6px; margin-top: 16px; }
+.toggle button { padding: 6px 12px; border-radius: var(--radius-full); border: 1px solid var(--border-active); background: transparent; color: var(--text-secondary); font-size: 12px; cursor: pointer; }
+.toggle .on { background: var(--bg-elevated); color: var(--text-primary); }
+.table { overflow-x: auto; }
+.table table { border-collapse: collapse; font-size: 13px; min-width: 420px; }
+.table th, .table td { padding: 6px 14px; text-align: right; border-bottom: 1px solid var(--border-subtle); color: var(--text-secondary); }
+.table th:first-child, .table td:first-child { text-align: left; text-transform: capitalize; color: var(--text-primary); }
+.table th { color: var(--text-muted); font-weight: 600; }
+.small { font-size: 12px !important; color: var(--text-muted) !important; margin-top: 8px; }
