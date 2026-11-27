@@ -1,22 +1,22 @@
 ---
-name: ✨ Feature Request
-about: Suggest a new feature for PokéDex Pro
+name: Feature Request
+about: Suggest a new feature for the Pokédex
 title: '[FEATURE] '
 labels: enhancement
 assignees: ''
 ---
 
-## 💡 Feature Description
+## Feature Description
 A clear and concise description of the feature you'd like.
 
-## 🎯 Problem it Solves
+## Problem it Solves
 Is your feature request related to a problem? Describe it.
 
-## 🛠️ Proposed Solution
+## 🛠Proposed Solution
 Describe the solution you'd like.
 
 ## 🔄 Alternatives Considered
 Any alternative solutions or features you've considered.
 
-## 📸 Mockups / Examples
+## Mockups / Examples
 If applicable, add any mockups, screenshots, or links.

@@ -1,32 +1,32 @@
 ---
-name: 🐛 Bug Report
-about: Report a bug to help us improve PokéDex Pro
+name: Bug Report
+about: Report a bug to help us improve the Pokédex
 title: '[BUG] '
 labels: bug
 assignees: ''
 ---
 
-## 🐛 Bug Description
+## Bug Description
 A clear and concise description of what the bug is.
 
-## 🔁 Steps to Reproduce
+## Steps to Reproduce
 1. Go to '...'
 2. Click on '...'
 3. See error
 
-## ✅ Expected Behaviour
+## Expected Behaviour
 What you expected to happen.
 
-## ❌ Actual Behaviour
+## Actual Behaviour
 What actually happened.
 
-## 📸 Screenshots
+## Screenshots
 If applicable, add screenshots to help explain your problem.
 
-## 🖥️ Environment
+## Environment
 - OS: [e.g. Windows 11]
 - Browser: [e.g. Chrome 126]
 - Node version: [e.g. 20.x]
 
-## 📋 Additional Context
+## Additional Context
 Any other context about the problem here.

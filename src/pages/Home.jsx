@@ -16,9 +16,9 @@ const QUICK_LINKS = [
 ]
 
 const STATS_DISPLAY = [
-  { value: '1,025+', label: 'Pokémon' },
-  { value: '920+', label: 'Moves' },
-  { value: '298+', label: 'Abilities' },
+  { value: '1,025', label: 'Pokémon' },
+  { value: '920', label: 'Moves' },
+  { value: '314', label: 'Abilities' },
   { value: '9', label: 'Generations' },
 ]
 
@@ -49,16 +49,16 @@ export default function Home() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.7 }}
           >
-            <span className={styles.heroBadge}>✦ The Most Advanced Pokédex</span>
+            <span className={styles.heroBadge}>Gen I – IX · PokeAPI</span>
             <h1 className={styles.heroTitle}>
               Explore Every<br />
               <span className="gradient-text">Pokémon Ever</span><br />
               Created
             </h1>
             <p className={styles.heroDesc}>
-              A production-grade Pokédex powered by live PokeAPI data. 
-              Search 1,025+ Pokémon, build competitive teams, simulate battles, 
-              analyze type matchups, and dive deep into every stat, move, and ability.
+              A Pokédex built on PokeAPI. Search all 1,025 Pokémon, put a team together,
+              run battle odds, check type matchups, and read a small study on what
+              actually predicts a Pokémon's type.
             </p>
             <div className={styles.heroCTAs}>
               <Link to="/pokedex" className={styles.ctaPrimary}>
@@ -204,7 +204,7 @@ export default function Home() {
           </div>
           <div className={styles.viewAllWrap}>
             <Link to="/pokedex" className={styles.viewAll}>
-              View All 1,025+ Pokémon →
+              View all 1,025 Pokémon →
             </Link>
           </div>
         </div>
