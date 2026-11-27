@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, AnimatePresence, Reorder } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { useTeam } from '@context/TeamContext'
 import { TYPE_COLORS, TYPE_ICONS, getSpriteUrl, calculateTypeEffectiveness } from '@utils/pokeapi'
 import styles from './TeamBuilder.module.css'
@@ -9,38 +9,27 @@ const ALL_TYPES = ['normal','fire','water','electric','grass','ice','fighting','
   'ground','flying','psychic','bug','rock','ghost','dragon','dark','steel','fairy']
 
 export default function TeamBuilder() {
-  const { teams, activeTeam, setActiveTeam, currentTeam, removeFromTeam, clearTeam, createTeam, deleteTeam, swapPosition, MAX_TEAM } = useTeam()
+  const { teams, activeTeam, setActiveTeam, currentTeam, removeFromTeam, clearTeam, createTeam, deleteTeam, MAX_TEAM } = useTeam()
   const [newTeamName, setNewTeamName] = useState('')
   const [showNewTeam, setShowNewTeam] = useState(false)
-  const [reorderable, setReorderable] = useState([...currentTeam])
-
-  // Update reorderable when team changes
-  React.useEffect(() => {
-    setReorderable([...currentTeam])
-  }, [currentTeam.length, activeTeam])
 
   // Type coverage analysis
   const coverageAnalysis = useMemo(() => {
     if (!currentTeam.length) return { covered: [], weak: [], immune: [] }
     const teamTypes = currentTeam.flatMap(p => p.types.map(t => t.type.name))
 
-    const covered = ALL_TYPES.filter(atk =>
-      teamTypes.some(def => {
-        const mult = calculateTypeEffectiveness(atk, [def])
-        return mult > 1
-      })
+    const defTypesOf = p => p.types.map(t => t.type.name)
+
+    // offense: defending types at least one member hits super-effectively with STAB
+    const covered = ALL_TYPES.filter(def =>
+      teamTypes.some(atk => calculateTypeEffectiveness(atk, [def]) > 1)
     )
 
-    const weak = ALL_TYPES.filter(atk =>
-      currentTeam.every(p => {
-        const defTypes = p.types.map(t => t.type.name)
-        const mult = calculateTypeEffectiveness(atk, defTypes)
-        return mult >= 1
-      }) && !currentTeam.some(p => {
-        const defTypes = p.types.map(t => t.type.name)
-        return calculateTypeEffectiveness(atk, defTypes) < 1
-      })
-    )
+    // defense: attacking types that 2+ members are weak to and nobody resists
+    const weak = ALL_TYPES.filter(atk => {
+      const mults = currentTeam.map(p => calculateTypeEffectiveness(atk, defTypesOf(p)))
+      return mults.filter(m => m > 1).length >= 2 && !mults.some(m => m < 1)
+    })
 
     const immune = ALL_TYPES.filter(atk =>
       currentTeam.some(p => {
@@ -205,7 +194,7 @@ export default function TeamBuilder() {
               <div className={styles.analysisCard}>
                 <h3 className={styles.analysisTitle}>⚡ Type Coverage</h3>
                 <div className={styles.coverageSection}>
-                  <p className={styles.coverageLabel}>Super Effective Against</p>
+                  <p className={styles.coverageLabel}>STAB hits super-effectively</p>
                   <div className={styles.typeChips}>
                     {coverageAnalysis.covered.map(t => (
                       <span key={t} className="type-badge" style={{ background: TYPE_COLORS[t], fontSize: '10px', padding: '2px 8px' }}>
@@ -227,13 +216,13 @@ export default function TeamBuilder() {
                   </div>
                 )}
                 <div className={styles.coverageSection}>
-                  <p className={styles.coverageLabel} style={{ color: '#ff3b3b' }}>⚠ Team Weaknesses</p>
+                  <p className={styles.coverageLabel} style={{ color: '#ff3b3b' }}>Shared weaknesses (2+ weak, none resist)</p>
                   <div className={styles.typeChips}>
                     {coverageAnalysis.weak.length > 0 ? coverageAnalysis.weak.map(t => (
                       <span key={t} className="type-badge" style={{ background: '#ff3b3b', fontSize: '10px', padding: '2px 8px' }}>
                         {t}
                       </span>
-                    )) : <span className={styles.noWeak}>✓ No shared weaknesses!</span>}
+                    )) : <span className={styles.noWeak}>None</span>}
                   </div>
                 </div>
               </div>
