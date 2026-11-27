@@ -1,10 +1,10 @@
 import React, { useState, useMemo, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { useQuery } from 'react-query'
 import Fuse from 'fuse.js'
 import PokemonCard from '@components/PokemonCard'
 import LoadingScreen from '@components/LoadingScreen'
-import { fetchPokemon, fetchPokemonList, TYPE_COLORS, GENERATIONS, pokemonIdFromUrl } from '@utils/pokeapi'
+import { TYPE_COLORS, GENERATIONS } from '@utils/pokeapi'
+import { useDexIndex } from '@utils/dex'
 import { usePokemonContext } from '@context/PokemonContext'
 import styles from './Pokedex.module.css'
 
@@ -32,33 +32,7 @@ export default function Pokedex() {
   const { addToHistory } = usePokemonContext()
   const searchRef = useRef(null)
 
-  // Fetch all 1025 pokemon list
-  const { data: listData, isLoading: listLoading } = useQuery(
-    ['pokemon-list-all'],
-    () => fetchPokemonList(1025, 0),
-    { staleTime: Infinity }
-  )
-
-  // Fetch detailed data in batches
-  const pokemonIds = useMemo(() => {
-    if (!listData?.results) return []
-    return listData.results.map(p => pokemonIdFromUrl(p.url))
-  }, [listData])
-
-  const { data: pokemonDetails, isLoading: detailsLoading } = useQuery(
-    ['pokemon-details-all', pokemonIds.length],
-    async () => {
-      const BATCH = 50
-      const results = []
-      for (let i = 0; i < Math.min(pokemonIds.length, 1025); i += BATCH) {
-        const batch = pokemonIds.slice(i, i + BATCH)
-        const fetched = await Promise.all(batch.map(id => fetchPokemon(id)))
-        results.push(...fetched)
-      }
-      return results
-    },
-    { enabled: pokemonIds.length > 0, staleTime: 1000 * 60 * 30 }
-  )
+  const { data: pokemonDetails, isLoading: detailsLoading, isError } = useDexIndex()
 
   // Fuzzy search
   const fuse = useMemo(() => {
@@ -85,9 +59,7 @@ export default function Pokedex() {
 
     if (selectedGen !== 'all') {
       const gen = GENERATIONS.find(g => g.id === parseInt(selectedGen))
-      if (gen) {
-        data = data.filter(p => p.id >= gen.range[0] && p.id <= gen.range[1])
-      }
+      if (gen) data = data.filter(p => p.generation === gen.id)
     }
 
     const [field, dir] = sortBy.split('-')
@@ -125,10 +97,18 @@ export default function Pokedex() {
     setPage(1)
   }
 
-  if (listLoading || detailsLoading) {
+  if (detailsLoading) {
     return (
       <div className={styles.page}>
-        <LoadingScreen message={`Loading Pokémon... ${pokemonDetails?.length || 0}/1025`} />
+        <LoadingScreen message="Loading Pokédex..." />
+      </div>
+    )
+  }
+
+  if (isError) {
+    return (
+      <div className={styles.page}>
+        <div className="container"><p>Couldn't load the Pokédex index. Try refreshing.</p></div>
       </div>
     )
   }

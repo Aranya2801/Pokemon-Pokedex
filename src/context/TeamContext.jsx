@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react'
 import toast from 'react-hot-toast'
+import { slimPokemon } from '@utils/dex'
 
 const TeamContext = createContext(null)
 const MAX_TEAM = 6
@@ -7,12 +8,15 @@ const MAX_TEAM = 6
 export function TeamProvider({ children }) {
   const [teams, setTeams] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('pokemon-teams') || '{"My Team": []}')
+      const saved = JSON.parse(localStorage.getItem('pokemon-teams') || '{"My Team": []}')
+      // older versions stored full API objects; shrink them on load
+      return Object.fromEntries(Object.entries(saved).map(([k, team]) => [k, team.map(slimPokemon)]))
     } catch {
       return { 'My Team': [] }
     }
   })
-  const [activeTeam, setActiveTeam] = useState('My Team')
+  // 'My Team' might have been deleted in a previous session
+  const [activeTeam, setActiveTeam] = useState(() => Object.keys(teams)[0] || 'My Team')
 
   useEffect(() => {
     localStorage.setItem('pokemon-teams', JSON.stringify(teams))
@@ -20,21 +24,20 @@ export function TeamProvider({ children }) {
 
   const currentTeam = teams[activeTeam] || []
 
+  // toasts live outside the setState updater - StrictMode calls updaters
+  // twice in dev, which was firing every toast twice
   const addToTeam = useCallback((pokemon) => {
-    setTeams(prev => {
-      const team = prev[activeTeam] || []
-      if (team.length >= MAX_TEAM) {
-        toast.error('Team is full! Max 6 Pokémon.')
-        return prev
-      }
-      if (team.some(p => p.id === pokemon.id)) {
-        toast.error(`${pokemon.name} is already on your team!`)
-        return prev
-      }
-      toast.success(`${pokemon.name} added to team!`)
-      return { ...prev, [activeTeam]: [...team, pokemon] }
-    })
-  }, [activeTeam])
+    if (currentTeam.length >= MAX_TEAM) {
+      toast.error('Team is full (max 6).')
+      return
+    }
+    if (currentTeam.some(p => p.id === pokemon.id)) {
+      toast.error(`${pokemon.name} is already on this team.`)
+      return
+    }
+    setTeams(prev => ({ ...prev, [activeTeam]: [...(prev[activeTeam] || []), slimPokemon(pokemon)] }))
+    toast.success(`${pokemon.name} added to ${activeTeam}.`)
+  }, [activeTeam, currentTeam])
 
   const removeFromTeam = useCallback((pokemonId) => {
     setTeams(prev => ({
@@ -48,14 +51,14 @@ export function TeamProvider({ children }) {
   }, [activeTeam])
 
   const createTeam = useCallback((name) => {
-    if (teams[name]) { toast.error('Team name already exists!'); return }
+    if (teams[name]) { toast.error('A team with that name already exists.'); return }
     setTeams(prev => ({ ...prev, [name]: [] }))
     setActiveTeam(name)
-    toast.success(`Team "${name}" created!`)
+    toast.success(`Created "${name}".`)
   }, [teams])
 
   const deleteTeam = useCallback((name) => {
-    if (Object.keys(teams).length <= 1) { toast.error('You need at least one team!'); return }
+    if (Object.keys(teams).length <= 1) { toast.error('You need at least one team.'); return }
     setTeams(prev => {
       const next = { ...prev }
       delete next[name]
